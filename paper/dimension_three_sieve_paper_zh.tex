@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{定理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+
+\title{\bfseries 带素数依赖三阶修正的三维下界筛法（6.390）\\[4pt]
+\large 有理证书、单侧推广与三次数域一致理想间隙界（中文译本）}
+\author{研究手稿 --- Lean~4.36.0 无条件形式化验证版}
+\date{2026 年 12 月 15 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\sloppy
+我们在三维筛法中证明筛选水平 $s < 6.390$ 处存在严格正下界（严格低于 Blight 2010 年博士论文中的 6.458 及 DHR 经典基准），且在 Lean~4.36.0 中同时推广至仅需\textbf{单侧上维数}乘积条件的版本（保留 $4^{\omega}$ 加权余项）。次优项由修正 Selberg 平方与局部命中多项式的乘积构成：对大于 $z^{1/3}$ 的每个素数，其代价依据低于某个素数依赖阈值的命中次数动态削减。全部积分与不等式均经精确有理算术认证并在 Lean 内核内完成形式化验证。作为应用，至多 $k$ 个素数且每素数至多禁用 $\min(3,p-1)$ 个剩余类至多覆盖 $O(k^{6.390})$ 个连续整数；对任意三次数域 $[K:\mathbb Q]=3$ 及满足局部避让条件的非零整理想 $\mathfrak a$，存在与数域无关的绝对常数 $D$ 给出理想互素平移间隙上界 $D(1+\omega(N\mathfrak a))^{6.390}$。
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{形式化验证状态与贡献说明。}
+全部 4 条主定理（双侧三维下界筛 \texttt{lower\_sieve\_6390}、单侧上维数三维下界筛 \texttt{one\_sided\_lower\_sieve\_6390}、三禁类整数覆盖 \texttt{three\_class\_cover\_6390} 与三次数域一致理想覆盖 \texttt{cubic\_ideal\_cover\_6390}）均已在 \textbf{Lean~4.36.0} 中无条件形式化（90 个模块，除 Mathlib 外仅含 1 条初等 Mertens 引理；1,308 条声明、1,117 条定理；零 \texttt{sorry}、零自定义公理；传递公理严格为 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）。导出的 49,069 条定理闭包已通过空环境独立 \texttt{leanchecker} 回放（附录~\ref{app:lean}）。
+
+\smallskip\noindent
+本研究通过人机协作完成。核心数学证明、有理证书与 Lean~4 形式化\textbf{主要由 AI 系统（GPT-6.3-Astra，经由 Dots 与 Codex）完成}；Gemini~4~Neon（Antigravity）协助完成了顶层声明与公理审计、复验包封装、英文稿修订与本中文译本整理。人类作者负责选题、工作流编排、独立复验与学术诚信审核，并对公开发布的成果承担责任。
+\endgroup
+
+\section{主结果与文献对照}
+在有限非负加权空间上对 $p<z$ 给定事件 $E_p$，$V=\prod_{p<z}(1-g(p))$，加权余项 $\mathcal R(Y)=\sum_{a\mid P(z),\,a<Y}4^{\omega(a)}|r_a|$。
+
+\begin{theorem}[双侧与单侧三维下界筛]
+存在绝对常数 $1<s<6.390$，使得：
+\begin{enumerate}
+\item （双侧三维条件）对任意固定 $B_0\ge 2$，只要 $0\le g(p)\le\min(B_0/p,1-1/B_0)$、$\sum_{p<w}g(p)\log p=3\log w+O_{B_0}(1)$ 且 $\mathcal R(z^s)=o(XV)$，则 $\liminf_{z\to\infty}\frac{S}{XV}\ge 10^{-4}\mathrm e^{-3\gamma}$。
+\item （单侧上维数条件）仅需对固定 $B\ge 0$ 满足 $\prod_{w\le p<y}(1-g(p))^{-1}\le (\log y/\log w)^3(1+B/\log w)$，同样存在一致阈值 $Z$ 与容差 $\eta>0$ 使 $\mathcal R(z^s)\le \eta XV\implies S\ge 10^{-4}\mathrm e^{-3\gamma}XV$。
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[三禁类覆盖与三次数域一致理想间隙]
+\begin{enumerate}
+\item 用至多 $k\ge 1$ 个素数、每素数至多禁用 $\min(3,p-1)$ 个剩余类，所能覆盖的连续整数长度至多为 $Ck^{6.390}$。
+\item 存在与三次数域无关的绝对常数 $D>0$：对任意三次数域 $[K:\mathbb Q]=3$、非零整理想 $\mathfrak a\subset\mathcal O_K$ 及满足局部避让条件的 $\alpha\in\mathcal O_K$，任意长度不少于 $D(1+\omega(N\mathfrak a))^{6.390}$ 的实闭区间 $[x,y]$ 中必含整数 $n$ 满足 $\mathfrak a+(\alpha+n)=\mathcal O_K$。
+\end{enumerate}
+\end{corollary}
+
+与文献对照：三维下界筛在经典 Diamond--Halberstam--Richert 体系及 Blight（2010 年博士论文，第 34 页）中为 $6.458$，Franze（2011）的 $\Lambda^2\Lambda^-$ 筛同样高于此值。本文将筛选限严格推进至 $6.390$，并在无额外对数因子的条件下给出三次数域一致理想间隙上界。
+
+\section{证明要点}
+在独立 Poisson 极限模型（强度 $3\dd t/t$）中构造带素数依赖三阶修正的 Selberg 次优项：对大于 $z^{1/3}$ 的素数，按低于依赖该素数的阈值之命中数削减其代价，并引入半径窗口 $s=1+2b$（$b<539/200$）。使用精确有理算术样条与分段原函数认证标记能量下界至少 $21/10000$，从而获得严格正下界 $10^{-4}\mathrm e^{-3\gamma}$。为推广至单侧上维数条件，在固定有限格上补足独立虚拟事件并通过 \texttt{ExtraSift} 将下界逐步传回原样本。
+
+\appendix
+\begingroup\sloppy
+\section{Lean 4.36.0 无条件形式化验证清单}\label{app:lean}
+
+全部 4 条顶层声明位于 \texttt{src/Main.lean} 的 \texttt{ThreeSieve} 命名空间，基于 Lean~4.36.0（\texttt{\scriptsize 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}）、Mathlib（\texttt{\scriptsize fc4f59e577feb1a4956671bc04ac18aaaf8cd842}）及单条初等 Mertens 引理（90 个模块，1,308 条声明，1,117 条定理，零 \texttt{sorry}、零自定义公理，传递公理严格为 $\{\text{\texttt{propext}},\,\text{\texttt{Classical.choice}},\,\text{\texttt{Quot.sound}}\}$）：
+\begin{itemize}
+\item \texttt{ThreeSieve.lower\_sieve\_6390}、\texttt{ThreeSieve.one\_sided\_lower\_sieve\_6390}
+\item \texttt{ThreeSieve.three\_class\_cover\_6390}、\texttt{ThreeSieve.cubic\_ideal\_cover\_6390}
+\end{itemize}
+导出闭包已通过空环境独立 \texttt{leanchecker} 回放（退出码 0）：
+\begin{itemize}
+\item 导出闭包 \texttt{three-sieve-export.jsonl}（533,193,266 字节，49,069 条定理）SHA-256：\\
+\texttt{\scriptsize 343bc91d292758fb94d5637fbf976a976e265aae169d44eec38856daa9256d3d}
+\item 离线复验包 \texttt{ThreeSieve-4.36.0-offline.zip}（86,752,528 字节）SHA-256：\\
+\texttt{\scriptsize b63441dc4fd9dac336ff3c23a98148321d8568274c6cbb1021e17adaa4184a6c}
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{Bl} T. Blight, \emph{Sifting limits for the $\Lambda^2\Lambda^-$ sieve}, PhD thesis, Rutgers University, 2010.
+\bibitem{BB} A. R. Booker and T. D. Browning, \emph{Square-free values of reducible polynomials}, Discrete Analysis (2016), paper 8.
+\bibitem{F} C. S. Franze, \emph{Sifting limits for the $\Lambda^2\Lambda^-$ sieve}, J. Number Theory \textbf{131} (2011), 1962--1982.
+\end{thebibliography}
+\end{document}
